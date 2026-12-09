@@ -1,0 +1,1037 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>My AI Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a class="brand" href="/">
+            <span class="brand-mark">✦</span>
+            <span class="brand-copy">
+                <strong>Mindful</strong>
+                <span>YOUR AI COMPANION</span>
+            </span>
+        </a>
+
+        <div class="sidebar-rule"></div>
+        <p class="sidebar-label">YOUR ASSISTANT</p>
+
+        <div class="assistant-card">
+            <span class="assistant-avatar">M</span>
+            <span class="assistant-details">
+                <strong>Local Assistant</strong>
+                <span><i class="online-dot"></i> Ready to help</span>
+            </span>
+        </div>
+
+        <div class="sidebar-bottom">
+            <div class="model-card">
+                <span class="model-icon">✧</span>
+                <span>
+                    <span class="model-label">RUNNING LOCALLY</span>
+                    <strong id="sidebarModel">Llama 3.2</strong>
+                </span>
+                <span class="model-status"></span>
+            </div>
+            <p class="privacy-note">Your conversations stay on this device.</p>
+        </div>
+    </aside>
+
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+
+        <!-- TOP NAVIGATION -->
+        <header class="topbar">
+
+            <div class="mobile-brand">
+                <span class="brand-mark">✦</span>
+                <strong>Mindful</strong>
+            </div>
+
+            <div class="conversation-title">
+                <span class="title-eyebrow">WORKSPACE</span>
+                <h1 id="workspaceTitle">New conversation</h1>
+            </div>
+
+            <nav class="workspace-tabs" aria-label="Workspace navigation">
+                <button class="workspace-tab active"
+                        id="chatTab" type="button">
+                    AI Chat
+                </button>
+                <button class="workspace-tab"
+                        id="flowchartTab" type="button">
+                    Flowchart Evaluator
+                </button>
+                <button class="workspace-tab"
+                        id="vivaTab" type="button">
+                    AI Viva
+                </button>
+            </nav>
+
+            <div class="topbar-meta">
+                <span class="connection-indicator">
+                    <i class="online-dot"></i> Connected
+                </span>
+                <span class="topbar-divider"></span>
+                <span class="model-chip" id="modelChip">LLAMA 3.2</span>
+            </div>
+        </header>
+
+
+        <!-- CHAT WORKSPACE -->
+        <section class="conversation" id="chatWorkspace"
+                 aria-label="Chat conversation">
+
+            <div class="chat-box" id="chatBox"
+                 role="log" aria-live="polite">
+
+                <div class="welcome-panel" id="welcomePanel">
+
+                    <div class="welcome-icon">✦</div>
+
+                    <p class="welcome-kicker">A LITTLE HELP, RIGHT HERE</p>
+                    <h2>What's on your mind?</h2>
+
+                    <p class="welcome-copy">
+                        Ask a question, work through an idea,
+                        or get a fresh perspective. I'm here to help.
+                    </p>
+
+                    <div class="suggestion-grid">
+
+                        <button class="suggestion-card" type="button"
+                            data-prompt="Help me plan my day and prioritize my tasks.">
+                            <span class="suggestion-icon lavender">▤</span>
+                            <span>
+                                <strong>Plan my day</strong>
+                                <small>Get organized and focused</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+
+                        <button class="suggestion-card" type="button"
+                            data-prompt="Explain a complex topic to me in simple terms.">
+                            <span class="suggestion-icon mint">?</span>
+                            <span>
+                                <strong>Explain something</strong>
+                                <small>Make a tricky topic simple</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+
+                        <button class="suggestion-card" type="button"
+                            data-prompt="Help me brainstorm creative ideas for a project.">
+                            <span class="suggestion-icon peach">✧</span>
+                            <span>
+                                <strong>Brainstorm ideas</strong>
+                                <small>Find a new point of view</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+
+                        <button class="suggestion-card" type="button"
+                            data-prompt="Help me write a thoughtful message for someone.">
+                            <span class="suggestion-icon blue">✉</span>
+                            <span>
+                                <strong>Help me write</strong>
+                                <small>Find the right words</small>
+                            </span>
+                            <span class="suggestion-arrow">↗</span>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer-wrap">
+                <form class="composer" id="composer">
+                    <label class="sr-only" for="userInput">
+                        Message your assistant
+                    </label>
+
+                    <textarea id="userInput" rows="1"
+                        placeholder="Message your assistant..."
+                        autocomplete="off"></textarea>
+
+                    <div class="knowledge-row">
+                        <button id="knowledgeUploadButton" class="knowledge-upload-button"
+                                type="button">＋ Add knowledge</button>
+                        <input id="knowledgeFiles" type="file"
+                               accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
+                               multiple hidden>
+                        <span id="knowledgeStatus" class="knowledge-status"
+                              role="status" aria-live="polite"></span>
+                    </div>
+
+                    <div class="composer-controls">
+                        <span class="input-hint">
+                            Enter to send · Shift + Enter for a new line
+                        </span>
+
+                        <div class="chat-composer-actions">
+                            <button id="voiceInputBtn" class="voice-input-button"
+                                    type="button" aria-label="Start voice input"
+                                    title="Start voice input">
+                                <span aria-hidden="true">🎙</span>
+                                <span>Speak</span>
+                            </button>
+
+                            <button id="sendBtn" type="submit">
+                                <span>Send</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p id="voiceStatus" class="voice-status"
+                       role="status" aria-live="polite"></p>
+                </form>
+
+                <p class="disclaimer">
+                    AI can make mistakes. Check important information.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- FLOWCHART EVALUATOR WORKSPACE -->
+        <section class="flowchart-workspace"
+                 id="flowchartWorkspace" hidden>
+
+            <div class="evaluator-heading">
+                <div>
+                    <span class="title-eyebrow">AI ASSESSMENT</span>
+                    <h2>Flowchart Evaluator</h2>
+                    <p>
+                        Upload a student's flowchart and evaluate
+                        its logic using AI.
+                    </p>
+                </div>
+
+                <span class="vision-model-chip">GEMMA 3 VISION</span>
+            </div>
+
+
+            <!-- EVALUATION FORM -->
+            <form id="flowchartForm" class="evaluation-form">
+
+                <div class="form-section">
+                    <label for="questionInput">
+                        Programming question
+                    </label>
+
+                    <textarea
+                        id="questionInput"
+                        name="question"
+                        rows="4"
+                        placeholder="Example: Write a flowchart to check whether a number is even or odd."
+                        required></textarea>
+                </div>
+
+
+                <div class="form-section">
+                    <label for="maxMarksInput">
+                        Maximum marks
+                    </label>
+
+                    <input
+                        type="number"
+                        id="maxMarksInput"
+                        name="max_marks"
+                        value="10"
+                        min="1"
+                        max="100"
+                        step="1"
+                        required>
+                </div>
+
+
+                <div class="form-section">
+                    <label>Upload flowchart image</label>
+
+                    <label class="upload-area" for="flowchartImage">
+                        <span class="upload-icon">↑</span>
+                        <strong>Choose a flowchart image</strong>
+                        <span>PNG, JPG, JPEG or WebP · Maximum 5 MB</span>
+
+                        <input
+                            type="file"
+                            id="flowchartImage"
+                            name="flowchart"
+                            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                            required>
+                    </label>
+
+                    <div id="imagePreview" class="image-preview" hidden>
+                        <img id="previewImage" alt="Flowchart preview">
+                        <button type="button" id="removeImage">
+                            Remove image
+                        </button>
+                    </div>
+                </div>
+
+
+                <div class="evaluation-actions">
+                    <p>AI will check logic, symbols, conditions and flow.</p>
+
+                    <button type="submit" id="evaluateBtn">
+                        Evaluate Flowchart →
+                    </button>
+                </div>
+
+                <p id="evaluationStatus"
+                   class="evaluation-status"
+                   role="status"></p>
+
+            </form>
+
+
+            <!-- EVALUATION RESULT -->
+            <div id="evaluationResult"
+                 class="evaluation-result" hidden>
+
+                <div class="result-heading">
+                    <div>
+                        <span class="title-eyebrow">EVALUATION REPORT</span>
+                        <h3>Assessment Result</h3>
+                    </div>
+
+                    <span id="resultStatus" class="result-status"></span>
+                </div>
+
+
+                <div class="marks-card">
+                    <span>Marks awarded</span>
+
+                    <strong id="awardedMarks">0/10</strong>
+
+                    <div class="marks-track">
+                        <div id="marksProgress"
+                             class="marks-progress"></div>
+                    </div>
+                </div>
+
+                <div class="result-summary-grid">
+                    <section class="result-section">
+                        <h4>Concept understanding</h4>
+                        <p id="conceptUnderstanding"></p>
+                    </section>
+                    <section class="result-section">
+                        <h4>Final result</h4>
+                        <p id="finalResult"></p>
+                    </section>
+                </div>
+
+                <section id="stepChecksSection" class="result-section" hidden>
+                    <h4>Flowchart step checks</h4>
+                    <div class="result-table-scroll">
+                        <table class="flowchart-check-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Step</th>
+                                    <th scope="col">Student's work</th>
+                                    <th scope="col">Check</th>
+                                    <th scope="col">Feedback</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stepChecksBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="result-section">
+                    <h4>Criteria-wise evaluation</h4>
+                    <div id="criteriaResults"></div>
+                </div>
+
+                <section id="dryRunSection" class="result-section" hidden>
+                    <h4>Independent dry-run checks</h4>
+                    <div id="dryRunResults" class="dry-run-results"></div>
+                </section>
+
+                <section class="result-section student-dry-run-result">
+                    <h4>Student-provided dry run</h4>
+                    <p id="studentDryRunStatus"></p>
+                    <p id="studentDryRunFeedback"></p>
+                </section>
+
+
+                <div class="feedback-grid">
+
+                    <div class="result-section">
+                        <h4>Strengths</h4>
+                        <ul id="strengthsList"></ul>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>Mistakes</h4>
+                        <ul id="mistakesList"></ul>
+                    </div>
+
+                </div>
+
+
+                <div class="result-section">
+                    <h4>Suggestions for improvement</h4>
+                    <ul id="suggestionsList"></ul>
+                </div>
+
+
+                <div class="overall-feedback">
+                    <h4>Overall feedback</h4>
+                    <p id="overallFeedback"></p>
+                </div>
+
+            </div>
+
+            <p class="evaluation-disclaimer">
+                AI-generated marks are provisional and should
+                be reviewed by a teacher.
+            </p>
+
+        </section>
+
+        <!-- VIVA ASSESSMENT WORKSPACE -->
+        <section class="viva-workspace" id="vivaWorkspace" hidden>
+
+            <div class="evaluator-heading">
+                <div>
+                    <span class="title-eyebrow">AI ASSESSMENT</span>
+                    <h2>Viva Assessment</h2>
+                    <p>
+                        Explain your thinking about the flowchart you just evaluated.
+                    </p>
+                </div>
+                <span class="vision-model-chip">LLAMA 3.2</span>
+            </div>
+
+            <p id="vivaStatus" class="viva-status" role="status" aria-live="polite"></p>
+
+            <section class="viva-start-card" id="vivaStartPanel">
+                <h3>Ready to explain your solution?</h3>
+                <p>
+                    Your viva will use the programming question and flowchart
+                    evaluation from this browser session. You do not need to
+                    upload the image again.
+                </p>
+                <label for="vivaStudentName">Student name <span>(optional)</span></label>
+                <input id="vivaStudentName" type="text" maxlength="100"
+                       autocomplete="name" placeholder="Enter your name">
+                <button id="startVivaBtn" type="button">
+                    Start viva <span aria-hidden="true">→</span>
+                </button>
+            </section>
+
+            <section class="viva-session" id="vivaSessionPanel" hidden>
+                <div class="viva-session-heading">
+                    <div>
+                        <span class="title-eyebrow">QUESTION PROGRESS</span>
+                        <h3 id="vivaProgressText">Question 1 of 5</h3>
+                    </div>
+                    <span id="vivaStudentSummary" class="viva-student-summary"></span>
+                </div>
+                <progress id="vivaProgress" max="5" value="1"
+                          aria-label="Viva question progress"></progress>
+
+                <article class="viva-question-card">
+                    <span class="viva-question-label">YOUR QUESTION</span>
+                    <p id="vivaQuestion"></p>
+                </article>
+
+                <form id="vivaAnswerForm" class="viva-answer-form">
+                    <label for="vivaAnswer">Your answer</label>
+                    <textarea id="vivaAnswer" rows="5" maxlength="5000"
+                              placeholder="Explain how you reasoned through the flowchart..."
+                              required></textarea>
+                    <div class="viva-answer-actions">
+                        <span>Take your time. Your answer is saved with this viva.</span>
+                        <button id="submitVivaAnswer" type="submit">
+                            Submit answer <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </form>
+
+                <section id="vivaFeedback" class="viva-feedback"
+                         role="status" aria-live="polite" hidden>
+                    <div class="viva-feedback-heading">
+                        <div>
+                            <span class="title-eyebrow">ANSWER FEEDBACK</span>
+                            <h3 id="vivaCorrectness"></h3>
+                        </div>
+                        <strong id="vivaMarks"></strong>
+                    </div>
+                    <p id="vivaFeedbackText"></p>
+                    <div class="viva-feedback-grid">
+                        <div>
+                            <h4>What you understood</h4>
+                            <ul id="vivaUnderstood"></ul>
+                        </div>
+                        <div>
+                            <h4>What to strengthen</h4>
+                            <ul id="vivaMissing"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <button id="generateFollowUpBtn" class="viva-secondary-button"
+                        type="button" hidden>
+                    Continue with a follow-up
+                </button>
+                <button id="continueVivaBtn" class="viva-secondary-button"
+                        type="button" hidden>
+                    Continue to next question
+                </button>
+
+                <section class="viva-history-section">
+                    <h3>Previous answers</h3>
+                    <ol id="vivaHistory" class="viva-history" aria-live="polite"></ol>
+                </section>
+            </section>
+
+            <section id="vivaReportPanel" class="viva-report" hidden>
+                <div class="result-heading">
+                    <div>
+                        <span class="title-eyebrow">FINAL REPORT</span>
+                        <h3 id="vivaReportTitle">Viva Assessment Report</h3>
+                    </div>
+                    <span id="vivaFinalMarks" class="result-status"></span>
+                </div>
+                <p id="vivaPerformanceSummary"></p>
+                <div class="viva-report-section">
+                    <h4>Overall understanding</h4>
+                    <p id="vivaOverallUnderstanding"></p>
+                </div>
+                <div class="viva-report-section">
+                    <h4>Question-wise marks</h4>
+                    <ol id="vivaQuestionMarks"></ol>
+                </div>
+                <div class="feedback-grid viva-feedback-grid">
+                    <div class="result-section">
+                        <h4>Strong concepts</h4>
+                        <ul id="vivaStrongConcepts"></ul>
+                    </div>
+                    <div class="result-section">
+                        <h4>Concepts to strengthen</h4>
+                        <ul id="vivaWeakConcepts"></ul>
+                    </div>
+                    <div class="result-section">
+                        <h4>Common mistakes</h4>
+                        <ul id="vivaCommonMistakes"></ul>
+                    </div>
+                    <div class="result-section">
+                        <h4>Suggestions for improvement</h4>
+                        <ul id="vivaSuggestions"></ul>
+                    </div>
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+</div>
+
+
+<script>
+    // ==========================================
+    // WORKSPACE SWITCHING
+    // ==========================================
+
+    const chatTab = document.getElementById("chatTab");
+    const flowchartTab = document.getElementById("flowchartTab");
+    const vivaTab = document.getElementById("vivaTab");
+
+    const chatWorkspace = document.getElementById("chatWorkspace");
+    const flowchartWorkspace = document.getElementById("flowchartWorkspace");
+    const vivaWorkspace = document.getElementById("vivaWorkspace");
+
+    const workspaceTitle = document.getElementById("workspaceTitle");
+    const modelChip = document.getElementById("modelChip");
+    const sidebarModel = document.getElementById("sidebarModel");
+
+    function switchWorkspace(view) {
+        const showChat = view === "chat";
+        const showFlowchart = view === "flowchart";
+
+        chatWorkspace.hidden = !showChat;
+        flowchartWorkspace.hidden = !showFlowchart;
+        vivaWorkspace.hidden = view !== "viva";
+
+        chatTab.classList.toggle("active", showChat);
+        flowchartTab.classList.toggle("active", showFlowchart);
+        vivaTab.classList.toggle("active", view === "viva");
+
+        workspaceTitle.textContent =
+            showChat ? "New conversation" :
+                showFlowchart ? "Flowchart Evaluator" : "Viva Assessment";
+
+        modelChip.textContent =
+            showChat || view === "viva" ? "LLAMA 3.2" : "GEMMA 3 VISION";
+
+        sidebarModel.textContent =
+            showChat || view === "viva" ? "Llama 3.2" : "Gemma 3";
+    }
+
+    chatTab.addEventListener("click", () => switchWorkspace("chat"));
+    flowchartTab.addEventListener("click", () => switchWorkspace("flowchart"));
+    vivaTab.addEventListener("click", () => switchWorkspace("viva"));
+
+
+    // ==========================================
+    // EXISTING CHAT FUNCTIONALITY
+    // ==========================================
+
+    const composer = document.getElementById("composer");
+    const input = document.getElementById("userInput");
+    const chatBox = document.getElementById("chatBox");
+    const sendBtn = document.getElementById("sendBtn");
+    const welcomePanel = document.getElementById("welcomePanel");
+    const knowledgeUploadButton = document.getElementById("knowledgeUploadButton");
+    const knowledgeFiles = document.getElementById("knowledgeFiles");
+    const knowledgeStatus = document.getElementById("knowledgeStatus");
+
+    function addMessage(message, sender) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "message " + sender;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = sender === "user" ? "Y" : "M";
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+        content.textContent = message;
+
+        messageDiv.append(avatar, content);
+        chatBox.appendChild(messageDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        return content;
+    }
+
+    function addThinkingMessage() {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "message bot";
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = "M";
+
+        const content = document.createElement("div");
+        content.className = "message-content thinking";
+        content.innerHTML = "<span></span><span></span><span></span>";
+
+        messageDiv.append(avatar, content);
+        chatBox.appendChild(messageDiv);
+
+        return content;
+    }
+
+    async function sendMessage() {
+        const message = input.value.trim();
+
+        if (!message || sendBtn.disabled) return;
+
+        welcomePanel.hidden = true;
+        addMessage(message, "user");
+
+        input.value = "";
+        input.style.height = "auto";
+
+        sendBtn.disabled = true;
+        sendBtn.querySelector("span").textContent = "Thinking";
+
+        const botContent = addThinkingMessage();
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Something went wrong");
+            }
+
+            botContent.classList.remove("thinking");
+            botContent.textContent = data.reply;
+            window.chatVoice?.addPlaybackButton(botContent, data.reply);
+            if (data.sources?.length) {
+                const sourceNote = document.createElement("small");
+                sourceNote.className = "message-sources";
+                sourceNote.textContent = `Sources: ${data.sources.join(", ")}`;
+                botContent.appendChild(sourceNote);
+            }
+
+        } catch (error) {
+            botContent.classList.remove("thinking");
+            botContent.classList.add("error");
+            botContent.textContent = "I couldn't get a response. " + error.message;
+
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.querySelector("span").textContent = "Send";
+            input.focus();
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    }
+
+    composer.addEventListener("submit", (event) => {
+        event.preventDefault();
+        sendMessage();
+    });
+
+    knowledgeUploadButton.addEventListener("click", () => knowledgeFiles.click());
+
+    async function refreshKnowledgeStatus() {
+        try {
+            const response = await fetch("/knowledge");
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Could not read the knowledge base.");
+            }
+
+            knowledgeStatus.textContent = data.count
+                ? `${data.count} document${data.count === 1 ? "" : "s"} indexed`
+                : "Add PDFs, TXT, or Markdown to answer from your documents.";
+        } catch (error) {
+            knowledgeStatus.textContent = error.message;
+            knowledgeStatus.classList.add("knowledge-status-error");
+        }
+    }
+
+    knowledgeFiles.addEventListener("change", async () => {
+        if (!knowledgeFiles.files.length) return;
+
+        const formData = new FormData();
+        Array.from(knowledgeFiles.files).forEach(file => formData.append("files", file));
+        knowledgeUploadButton.disabled = true;
+        knowledgeStatus.classList.remove("knowledge-status-error");
+        knowledgeStatus.textContent = "Indexing documents…";
+
+        try {
+            const response = await fetch("/knowledge/upload", {
+                method: "POST",
+                body: formData
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Could not index the documents.");
+            }
+
+            knowledgeStatus.textContent =
+                `Indexed ${data.indexed.length} document${data.indexed.length === 1 ? "" : "s"}`;
+        } catch (error) {
+            knowledgeStatus.textContent = error.message;
+            knowledgeStatus.classList.add("knowledge-status-error");
+        } finally {
+            knowledgeFiles.value = "";
+            knowledgeUploadButton.disabled = false;
+        }
+    });
+
+    refreshKnowledgeStatus();
+
+    input.addEventListener("input", () => {
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight, 160) + "px";
+    });
+
+    input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            composer.requestSubmit();
+        }
+    });
+
+    document.querySelectorAll(".suggestion-card").forEach(button => {
+        button.addEventListener("click", () => {
+            input.value = button.dataset.prompt;
+            composer.requestSubmit();
+        });
+    });
+
+
+    // ==========================================
+    // FLOWCHART IMAGE PREVIEW
+    // ==========================================
+
+    const flowchartImage = document.getElementById("flowchartImage");
+    const imagePreview = document.getElementById("imagePreview");
+    const previewImage = document.getElementById("previewImage");
+
+    flowchartImage.addEventListener("change", () => {
+        const file = flowchartImage.files[0];
+
+        if (!file) return;
+
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+            alert("Please select a PNG, JPG or WebP image.");
+            flowchartImage.value = "";
+            imagePreview.hidden = true;
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must be less than 5 MB.");
+            flowchartImage.value = "";
+            imagePreview.hidden = true;
+            return;
+        }
+
+        if (previewImage.src.startsWith("blob:")) {
+            URL.revokeObjectURL(previewImage.src);
+        }
+
+        previewImage.src = URL.createObjectURL(file);
+        imagePreview.hidden = false;
+    });
+
+    document.getElementById("removeImage").addEventListener("click", () => {
+        if (previewImage.src.startsWith("blob:")) {
+            URL.revokeObjectURL(previewImage.src);
+        }
+
+        previewImage.removeAttribute("src");
+        flowchartImage.value = "";
+        imagePreview.hidden = true;
+    });
+
+
+    // ==========================================
+    // DISPLAY EVALUATION LISTS SAFELY
+    // ==========================================
+
+    function displayList(elementId, items) {
+        const list = document.getElementById(elementId);
+        list.replaceChildren();
+
+        (Array.isArray(items) ? items : []).forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = String(item);
+            list.appendChild(li);
+        });
+    }
+
+
+    // ==========================================
+    // FLOWCHART EVALUATION API
+    // ==========================================
+
+    const flowchartForm = document.getElementById("flowchartForm");
+    const evaluateBtn = document.getElementById("evaluateBtn");
+    const evaluationStatus = document.getElementById("evaluationStatus");
+    const evaluationResult = document.getElementById("evaluationResult");
+
+    flowchartForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const file = flowchartImage.files[0];
+        const question = document.getElementById("questionInput").value.trim();
+        const maxMarks = Number(document.getElementById("maxMarksInput").value);
+
+        if (!file || !question || !Number.isFinite(maxMarks) ||
+            maxMarks < 1 || maxMarks > 100) {
+            evaluationStatus.textContent =
+                "Please enter a question, valid maximum marks and upload an image.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("question", question);
+        formData.append("max_marks", maxMarks);
+        formData.append("flowchart", file);
+
+        evaluateBtn.disabled = true;
+        evaluateBtn.textContent = "Evaluating...";
+        evaluationStatus.textContent =
+            "Gemma 3 is analysing the flowchart. Please wait.";
+
+        evaluationResult.hidden = true;
+
+        try {
+            const response = await fetch("/evaluate-flowchart", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Evaluation failed.");
+            }
+
+            const result = data.evaluation;
+
+            const total = Number(result.total_marks);
+            const awarded = Number(result.awarded_marks);
+
+            if (!Number.isFinite(total) || total <= 0 ||
+                !Number.isFinite(awarded) || awarded < 0 || awarded > total) {
+                throw new Error("The AI returned invalid marks.");
+            }
+
+            document.getElementById("awardedMarks").textContent =
+                `${awarded}/${total}`;
+
+            document.getElementById("marksProgress").style.width =
+                `${Math.min(100, awarded / total * 100)}%`;
+
+            document.getElementById("resultStatus").textContent =
+                result.image_readable === false
+                    ? "Image unclear"
+                    : result.evaluation_badge ||
+                        (result.is_correct ? "Correct Logic" : "Incorrect Logic");
+
+            document.getElementById("conceptUnderstanding").textContent =
+                result.concept_understanding ||
+                (result.image_readable === false
+                    ? "The image was not clear enough to assess the algorithm."
+                    : "Concept understanding was not provided.");
+            document.getElementById("finalResult").textContent =
+                result.final_result ||
+                (result.image_readable === false
+                    ? "Reattempt Required"
+                    : result.is_correct ? "Pass" : "Needs Improvement");
+
+            const stepChecksBody = document.getElementById("stepChecksBody");
+            stepChecksBody.replaceChildren();
+            const stepChecks = Array.isArray(result.step_checks)
+                ? result.step_checks
+                : [];
+            stepChecks.forEach(check => {
+                if (!check || typeof check !== "object") return;
+                const row = document.createElement("tr");
+                [check.step, check.student_work, check.status, check.feedback]
+                    .forEach(value => {
+                        const cell = document.createElement("td");
+                        cell.textContent = String(value ?? "");
+                        row.appendChild(cell);
+                    });
+                stepChecksBody.appendChild(row);
+            });
+            document.getElementById("stepChecksSection").hidden =
+                stepChecks.length === 0;
+
+            const dryRunResults = document.getElementById("dryRunResults");
+            dryRunResults.replaceChildren();
+            const dryRunCases = Array.isArray(result.dry_run)
+                ? result.dry_run
+                : [];
+            dryRunCases.forEach((test, index) => {
+                if (!test || typeof test !== "object") return;
+                const article = document.createElement("article");
+                article.className = "dry-run-case";
+
+                const heading = document.createElement("h5");
+                heading.textContent = `Case ${index + 1} · Input: ${String(test.input ?? "")}`;
+
+                const steps = document.createElement("ol");
+                (Array.isArray(test.execution_steps) ? test.execution_steps : [])
+                    .forEach(step => {
+                        const item = document.createElement("li");
+                        item.textContent = String(step);
+                        steps.appendChild(item);
+                    });
+
+                const output = document.createElement("p");
+                output.textContent =
+                    `Actual: ${String(test.actual_output ?? "")} · Expected: ${String(test.expected_output ?? "")}`;
+
+                const outcome = document.createElement("strong");
+                outcome.textContent = test.passed === true
+                    ? "Trace matches expected output"
+                    : "Trace does not match expected output";
+
+                article.append(heading, steps, output, outcome);
+                dryRunResults.appendChild(article);
+            });
+            document.getElementById("dryRunSection").hidden =
+                dryRunCases.length === 0;
+
+            const studentDryRun = result.student_dry_run;
+            document.getElementById("studentDryRunStatus").textContent =
+                studentDryRun && studentDryRun.provided === true
+                    ? studentDryRun.correct === true
+                        ? "Student dry run: correct"
+                        : "Student dry run: errors found"
+                    : result.image_readable === false
+                        ? "A student dry run could not be assessed."
+                        : "No student-created dry-run table was visible.";
+            document.getElementById("studentDryRunFeedback").textContent =
+                studentDryRun?.feedback ||
+                (result.image_readable === false
+                    ? "Please upload a clearer flowchart image."
+                    : "Independent dry-run cases are shown above.");
+
+            const criteriaContainer =
+                document.getElementById("criteriaResults");
+
+            criteriaContainer.replaceChildren();
+
+            (Array.isArray(result.criteria) ? result.criteria : [])
+                .forEach(item => {
+
+                    const row = document.createElement("div");
+                    row.className = "criteria-row";
+
+                    const details = document.createElement("div");
+
+                    const name = document.createElement("strong");
+                    name.textContent = item.name || "Evaluation criterion";
+
+                    const feedback = document.createElement("p");
+                    feedback.textContent = item.feedback || "";
+
+                    details.append(name, feedback);
+
+                    const score = document.createElement("span");
+                    score.textContent =
+                        `${item.awarded_marks ?? 0}/${item.max_marks ?? 0}`;
+
+                    row.append(details, score);
+                    criteriaContainer.appendChild(row);
+                });
+
+            displayList("strengthsList", result.strengths);
+            displayList("mistakesList", result.mistakes);
+            displayList("suggestionsList", result.suggestions);
+
+            document.getElementById("overallFeedback").textContent =
+                result.overall_feedback || "No additional feedback provided.";
+
+            evaluationResult.hidden = false;
+            evaluationStatus.textContent = "Evaluation completed.";
+
+            evaluationResult.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+            evaluationStatus.textContent = error.message;
+
+        } finally {
+            evaluateBtn.disabled = false;
+            evaluateBtn.textContent = "Evaluate Flowchart →";
+        }
+    });
+</script>
+
+<script src="{{ url_for('static', filename='chat_voice.js') }}"></script>
+<script src="{{ url_for('static', filename='viva.js') }}"></script>
+</body>
+</html>

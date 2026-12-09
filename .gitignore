@@ -1,0 +1,29 @@
+# Python bytecode and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.venv-*/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+instance/*
+!instance/.gitkeep
+
+# Local databases and vector indexes
+*.sqlite
+*.sqlite3
+*.db
+chroma/
+
+# Uploaded/local data
+uploads/*
+!uploads/.gitkeep
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
